@@ -1,26 +1,40 @@
 import csv
 
 import numpy as np
+from scipy.ndimage import uniform_filter1d
 from sklearn.linear_model import LogisticRegression
 
 from data import load_train, shrink
 
-THRESOLD = 0.4
-MIN_SECONDS = 3
 
-
-def streches(chance: list[float]) -> list[tuple[int, int]]:
+def streches(
+    chance: list[float] | np.ndarray,
+    threshold: float = 0.4,
+    width: int = 3,
+    min_seconds: int = 5,
+    gap_size: int = 0,
+) -> list[tuple[int, int]] | np.ndarray:
+    chance = uniform_filter1d(chance, size=width, mode="nearest")
     found, start = [], None
 
     for i, p in enumerate(list(chance) + [0]):
-        if p >= THRESOLD and start is None:
+        if p >= threshold and start is None:
             start = i
-        if p < THRESOLD and start is not None:
-            if i - start >= MIN_SECONDS:
+        if p < threshold and start is not None:
+            if i - start >= min_seconds:
                 found.append((start, i))
 
             start = None
-    return found
+
+    merged = []
+
+    for start, end in found:
+        if merged and start - merged[-1][1] >= gap_size:
+            merged[-1][1] = end
+        else:
+            merged.append([start, end])
+
+    return [(start, end) for start, end in merged if end - start >= min_seconds]
 
 
 if __name__ == "__main__":
