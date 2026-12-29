@@ -1,12 +1,12 @@
 import numpy as np
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import GroupKFold, GridSearchCV
+from sklearn.model_selection import GridSearchCV, GroupKFold
 
-from data import load_train, shrink
+from data import load_train
 from predict import streches
 from scoring import f1
 
-videos, xs, ys, _ = load_train()
+videos, xs, ys  = load_train()
 people = np.array([v["person"] for v in videos])
 
 

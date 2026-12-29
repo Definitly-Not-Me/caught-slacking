@@ -2,17 +2,22 @@ import csv
 
 import numpy as np
 from scipy.ndimage import uniform_filter1d
-from sklearn.linear_model import LogisticRegression
+from sklearn.linear_model import LogisticRegressionCV
 
 from data import load_train, shrink
+
+THRESOLD = 0.6
+MIN_SECONDS = 2
+SMOOTHING_WIDTH = 2
+NUM_SPLIT = 5
 
 
 def streches(
     chance: list[float] | np.ndarray,
-    threshold: float = 0.4,
-    width: int = 3,
-    min_seconds: int = 5,
-    gap_size: int = 0,
+    threshold: float = THRESOLD,
+    width: int = SMOOTHING_WIDTH,
+    min_seconds: int = MIN_SECONDS,
+    gap_size: int = 1,
 ) -> list[tuple[int, int]] | np.ndarray:
     chance = uniform_filter1d(chance, size=width, mode="nearest")
     found, start = [], None
@@ -42,7 +47,9 @@ if __name__ == "__main__":
     videos = list(csv.DictReader(open("test/videos.csv")))
     _, xs, ys = load_train(skip={row["id"] for row in videos})
     x, y = shrink(np.concat(xs), np.concat(ys))
-    model = LogisticRegression(max_iter=300).fit(x, y)
+    model = LogisticRegressionCV(
+        max_iter=300, scoring="f1", cv=NUM_SPLIT
+    ).fit(x, y)
 
     with open("predictions.csv", "w", newline="") as f:
         out = csv.writer(f)

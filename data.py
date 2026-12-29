@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -15,10 +16,10 @@ def label(video: dict, seconds: int) -> np.ndarray:
 
 
 def load_train(
-    skip: list[str] | set[str] = [""],
+    skip: set[str] | None = set(),
     embeddings_path: str | Path = Path("train/embeddings.npz"),
     vidinfo_path: str | Path = Path("train/train.json"),
-) -> tuple[list[int], ...]:
+) -> tuple[list[dict[str, Any]], list[np.ndarray], list[int]]:
     embeddings = np.load(embeddings_path)
     videos_dataset = json.loads(Path(vidinfo_path).read_text())
 
